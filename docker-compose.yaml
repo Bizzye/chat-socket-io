@@ -1,0 +1,42 @@
+version: "3.7"
+
+services:
+  db:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=chat
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=password
+    container_name: chat-mysql
+    networks:
+      - growth-network
+
+  chat-socket-io-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=user
+      - DB_PASSWORD=password
+      - DB_NAME=chat
+    depends_on:
+      - db
+    container_name: chat-socket-io-backend
+    networks:
+      - growth-network
+
+networks:
+  growth-network:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
+  chat-socket-io-backend_data:
+    driver: local
